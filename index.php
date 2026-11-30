@@ -61,60 +61,6 @@ $showPoweredBy     = true;
     </div>
   </section>
 
-  <section class="section">
-    <div class="container">
-      <div class="section-header reveal">
-        <span class="eyebrow">Why St. Teresa Kanyange</span>
-        <h2>An Education Beyond the Classroom</h2>
-        <p>Our commitment to academic rigor, character formation, and faith-based values creates an environment where every student thrives.</p>
-      </div>
-      <div class="cards-grid">
-        <div class="card reveal">
-          <div class="card-icon"><i class="fas fa-book-open"></i></div>
-          <div class="card-body">
-            <h3>Rigorous Academics</h3>
-            <p>Kenya's Competency-Based Curriculum enriched with projects, practicals, and pathways designed to challenge and inspire every learner.</p>
-          </div>
-        </div>
-        <div class="card reveal">
-          <div class="card-icon"><i class="fas fa-cross"></i></div>
-          <div class="card-body">
-            <h3>Faith Formation</h3>
-            <p>Daily prayer, weekly Mass, retreats, and service learning cultivate a deep relationship with God and a heart for others.</p>
-          </div>
-        </div>
-        <div class="card reveal">
-          <div class="card-icon"><i class="fas fa-futbol"></i></div>
-          <div class="card-body">
-            <h3>Athletics & Arts</h3>
-            <p>Championship athletics, award-winning music and drama programs, and visual arts that nurture creativity and teamwork.</p>
-          </div>
-        </div>
-        <div class="card reveal">
-          <div class="card-icon"><i class="fas fa-flask"></i></div>
-          <div class="card-body">
-            <h3>STEM Innovation</h3>
-            <p>State-of-the-art science labs, robotics, coding, and engineering programs prepare students for the future.</p>
-          </div>
-        </div>
-        <div class="card reveal">
-          <div class="card-icon"><i class="fas fa-hands-helping"></i></div>
-          <div class="card-body">
-            <h3>Service Leadership</h3>
-            <p>Over 25,000 service hours annually teach students that true leadership begins with serving others.</p>
-          </div>
-        </div>
-        <div class="card reveal">
-          <div class="card-icon"><i class="fas fa-user-friends"></i></div>
-          <div class="card-body">
-            <h3>Close-Knit Community</h3>
-            <p>A warm, inclusive family atmosphere where every student is known, valued, and supported on their journey.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <section class="section section-alt">
     <div class="container">
       <div class="about-grid">
