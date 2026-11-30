@@ -61,7 +61,7 @@ img {
 
 /* ===== TOP BAR ===== */
 .top-bar {
-  background: #1565c0;
+  background: #090C9B;
   color: rgba(255, 255, 255, 0.85);
   font-family: Arial, Helvetica, sans-serif;
   font-size: 0.8rem;
@@ -445,7 +445,7 @@ img {
 
 /* ===== STATS ===== */
 .stats {
-  background: #1565c0;
+  background: #090C9B;
   padding: 24px 0;
 }
 
