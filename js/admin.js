@@ -1724,6 +1724,7 @@ function initAdmin() {
 function bootAdmin() {
   loadAdminDashboard();
   initSliderSection();
+  initGallerySection();
   initHistorySection();
   initLogoSection();
   initStudentsSection();
@@ -1781,6 +1782,7 @@ function initSidebar() {
       if (a.dataset.section === 'teachers') renderTeachersTable();
       if (a.dataset.section === 'timetable') renderTimetable();
       if (a.dataset.section === 'slider') renderSlider();
+      if (a.dataset.section === 'gallery') renderGalleryAdmin();
       if (a.dataset.section === 'academic-settings' && typeof initAcademicSettingsSection === 'function') initAcademicSettingsSection();
       if (a.dataset.section === 'classes' && typeof renderClassesGrid === 'function') renderClassesGrid();
       if (a.dataset.section === 'homework-admin' && typeof renderHomeworkAdmin === 'function') renderHomeworkAdmin();
@@ -2021,6 +2023,154 @@ async function deleteSlide(id) {
   }
   renderSlider();
   toast('Slide deleted.', 'info');
+}
+
+/* ---------- ADMIN: SCHOOL PHOTO GALLERY ---------- */
+function initGallerySection() {
+  renderGalleryAdmin();
+
+  const form = document.getElementById('galleryForm');
+  if (!form || form.dataset.bound) return;
+  form.dataset.bound = '1';
+
+  const fileInput = document.getElementById('galleryImage');
+  const preview = document.getElementById('galleryPreview');
+  const urlInput = document.getElementById('galleryImageUrl');
+  const sizeNote = document.getElementById('gallerySizeNote');
+
+  if (fileInput) {
+    fileInput.addEventListener('change', async () => {
+      const f = fileInput.files[0];
+      if (!f) {
+        preview.classList.remove('show');
+        delete preview.dataset.compressed;
+        if (sizeNote) sizeNote.textContent = '';
+        return;
+      }
+      try {
+        toast('Optimizing image…', 'info');
+        const dataUrl = await compressImage(f, 1400, 0.82);
+        preview.src = dataUrl;
+        preview.classList.add('show');
+        preview.dataset.compressed = dataUrl;
+        preview.dataset.filename = f.name || 'gallery.jpg';
+        if (sizeNote) {
+          const kb = Math.round(dataUrl.length * 0.75 / 1024);
+          sizeNote.textContent = `Original: ${(f.size / 1024 / 1024).toFixed(2)} MB → Optimized: ~${kb} KB`;
+          sizeNote.style.color = 'var(--success)';
+        }
+        toast('Photo ready to add.', 'success');
+      } catch (err) {
+        toast(err.message || 'Could not process that photo.', 'error');
+        fileInput.value = '';
+        if (sizeNote) sizeNote.textContent = '';
+      }
+    });
+  }
+
+  if (urlInput) {
+    urlInput.addEventListener('input', () => {
+      if (urlInput.value.trim()) {
+        preview.src = urlInput.value.trim();
+        preview.classList.add('show');
+        delete preview.dataset.compressed;
+        if (sizeNote) { sizeNote.textContent = 'Using image URL'; sizeNote.style.color = 'var(--text-light)'; }
+      }
+    });
+  }
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const title = document.getElementById('galleryTitle').value.trim();
+    const imageUrl = urlInput ? urlInput.value.trim() : '';
+
+    try {
+      if (preview.dataset.compressed) {
+        const id = DB.uid();
+        const stored = await uploadOrStoreSiteImage(
+          preview.dataset.compressed,
+          preview.dataset.filename || 'gallery.jpg',
+          id
+        );
+        saveGalleryItem({ id, title, imageUrl: stored.path, imageKey: stored.local ? id : '' });
+      } else if (imageUrl) {
+        saveGalleryItem({ id: DB.uid(), title, imageUrl, imageKey: '' });
+      } else {
+        toast('Please upload a photo or provide an image URL.', 'error');
+      }
+    } catch (err) {
+      toast(err.message || 'Could not save the photo.', 'error');
+    }
+  });
+
+  function saveGalleryItem({ id, title, imageUrl, imageKey }) {
+    const items = DB.get('gallery');
+    items.push({ id, title, imageUrl, imageKey });
+    DB.set('gallery', items);
+    form.reset();
+    if (preview) { preview.classList.remove('show'); delete preview.dataset.compressed; }
+    if (sizeNote) sizeNote.textContent = '';
+    renderGalleryAdmin();
+    toast('Photo added to the homepage gallery!');
+    closeModal('galleryModal');
+  }
+}
+
+async function renderGalleryAdmin() {
+  const grid = document.getElementById('galleryAdminGrid');
+  if (!grid) return;
+  const items = DB.get('gallery');
+  if (!items.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><i class="fas fa-camera-retro"></i><h4>No photos yet</h4><p>Click "Add Photo" to upload your first school photo.</p></div>`;
+    return;
+  }
+  grid.innerHTML = items.map((it, i) => `
+    <div class="slider-item">
+      <img data-gallery-img="${it.id}" src="${esc(siteAssetURL(it.imageUrl || ''))}" alt="${esc(it.title || '')}" onerror="this.style.background='linear-gradient(135deg,#0f2c4c,#1a3d5f)';this.removeAttribute('src')">
+      <div class="s-item-actions">
+        ${i > 0 ? `<button class="edit" onclick="moveGalleryItem('${it.id}', -1)" title="Move left"><i class="fas fa-arrow-left"></i></button>` : ''}
+        ${i < items.length - 1 ? `<button class="edit" onclick="moveGalleryItem('${it.id}', 1)" title="Move right"><i class="fas fa-arrow-right"></i></button>` : ''}
+        <button class="del" onclick="deleteGalleryItem('${it.id}')" title="Delete photo"><i class="fas fa-trash"></i></button>
+      </div>
+      <div class="s-item-info">
+        <h4>${esc(it.title || 'School Photo')}</h4>
+        <p>${it.title ? 'Gallery photo' : 'No caption'}</p>
+      </div>
+    </div>`).join('');
+
+  for (const it of items) {
+    if (it.imageKey) {
+      try {
+        const dataUrl = await ImageStore.get(it.imageKey);
+        const img = grid.querySelector(`[data-gallery-img="${it.id}"]`);
+        if (img && dataUrl) img.src = dataUrl;
+      } catch (e) { /* ignore */ }
+    }
+  }
+}
+
+async function deleteGalleryItem(id) {
+  if (!confirm('Delete this photo from the gallery?')) return;
+  const items = DB.get('gallery');
+  const item = items.find(x => x.id === id);
+  DB.set('gallery', items.filter(x => x.id !== id));
+  if (item && item.imageKey) {
+    try { await ImageStore.del(item.imageKey); } catch (e) { /* ignore */ }
+  }
+  renderGalleryAdmin();
+  toast('Photo deleted.', 'info');
+}
+
+function moveGalleryItem(id, dir) {
+  const items = DB.get('gallery');
+  const i = items.findIndex(x => x.id === id);
+  const j = i + dir;
+  if (i < 0 || j < 0 || j >= items.length) return;
+  const tmp = items[i];
+  items[i] = items[j];
+  items[j] = tmp;
+  DB.set('gallery', items);
+  renderGalleryAdmin();
 }
 
 /* ---------- ADMIN: SCHOOL HISTORY ---------- */

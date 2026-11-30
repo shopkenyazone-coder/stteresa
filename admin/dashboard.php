@@ -33,6 +33,7 @@ require __DIR__ . '/../src/bootstrap.php';
       <a href="#" data-section="dashboard" data-title="Dashboard" class="active"><i class="fas fa-gauge-high"></i> Dashboard</a>
       <div class="nav-label">Content</div>
       <a href="#" data-section="slider" data-title="Photo Slider"><i class="fas fa-images"></i> Photo Slider</a>
+      <a href="#" data-section="gallery" data-title="School Photo Gallery"><i class="fas fa-camera-retro"></i> Photo Gallery</a>
       <a href="#" data-section="history" data-title="School History"><i class="fas fa-clock-rotate-left"></i> School History</a>
       <a href="#" data-section="logo" data-title="Branding & Images"><i class="fas fa-shield-halved"></i> Branding &amp; Images</a>
       <div class="nav-label">People</div>
@@ -174,6 +175,22 @@ require __DIR__ . '/../src/bootstrap.php';
         <div class="panel">
           <div class="panel-body">
             <div class="slider-grid" id="sliderGrid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCHOOL PHOTO GALLERY -->
+      <section class="page-section" id="sec-gallery">
+        <div class="section-head">
+          <div>
+            <h2>School Photo Gallery</h2>
+            <p>Upload school photos shown in the homepage gallery.</p>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('galleryModal')"><i class="fas fa-plus"></i> Add Photo</button>
+        </div>
+        <div class="panel">
+          <div class="panel-body">
+            <div class="slider-grid" id="galleryAdminGrid"></div>
           </div>
         </div>
       </section>
@@ -936,6 +953,34 @@ require __DIR__ . '/../src/bootstrap.php';
 </div>
 
 <!-- MODALS -->
+<div class="modal-overlay" id="galleryModal">
+  <div class="modal">
+    <div class="modal-head"><h3>Add Gallery Photo</h3><button class="modal-close" onclick="closeModal('galleryModal')">&times;</button></div>
+    <div class="modal-body">
+      <form id="galleryForm">
+        <div class="form-group" style="margin-bottom:14px">
+          <label>Caption</label>
+          <input type="text" id="galleryTitle" placeholder="e.g., Sports Day 2026">
+        </div>
+        <div class="form-group" style="margin-bottom:14px">
+          <label>Upload Photo (auto-optimized - any size photo works)</label>
+          <input type="file" id="galleryImage" accept="image/*">
+          <small id="gallerySizeNote" style="display:block;margin-top:6px;font-size:0.78rem"></small>
+        </div>
+        <div class="form-group" style="margin-bottom:14px">
+          <label>...or Image URL</label>
+          <input type="url" id="galleryImageUrl" placeholder="https://example.com/photo.jpg">
+        </div>
+        <img id="galleryPreview" class="img-preview" alt="Preview">
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary"><i class="fas fa-plus"></i> Add Photo</button>
+          <button type="button" class="btn btn-outline" onclick="closeModal('galleryModal')">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="sliderModal">
   <div class="modal">
     <div class="modal-head"><h3>Add Slider Photo</h3><button class="modal-close" onclick="closeModal('sliderModal')">&times;</button></div>

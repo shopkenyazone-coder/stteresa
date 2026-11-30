@@ -164,6 +164,38 @@ async function renderHistory() {
     </div>`).join('');
 }
 
+async function renderGallery() {
+  const section = document.getElementById('gallerySection');
+  const grid = document.getElementById('galleryGrid');
+  if (!grid) return;
+
+  let items = [];
+  try { items = JSON.parse(localStorage.getItem('sta_gallery') || '[]'); } catch (e) { items = []; }
+  items = (Array.isArray(items) ? items : []).filter(it => it && typeof it === 'object');
+
+  const resolved = await Promise.all(items.map(async it => {
+    let src = it.imageUrl || '';
+    if (!src && it.imageKey && typeof ImageStore !== 'undefined') {
+      try { src = await ImageStore.get(it.imageKey) || ''; } catch (e) { src = ''; }
+    }
+    if (src && typeof ImageUpload !== 'undefined') src = ImageUpload.assetURL(src);
+    return { ...it, src };
+  }));
+
+  const shown = resolved.filter(it => it.src);
+  if (!shown.length) {
+    if (section) section.style.display = 'none';
+    return;
+  }
+  if (section) section.style.display = '';
+
+  grid.innerHTML = shown.map(it => `
+    <figure class="gallery-item">
+      <img src="${escPublic(it.src)}" alt="${escPublic(it.title || 'School photo')}" loading="lazy">
+      ${it.title ? `<figcaption class="gallery-caption">${escPublic(it.title)}</figcaption>` : ''}
+    </figure>`).join('');
+}
+
 function posOrder(p) {
   return p === 'director1' ? 0 : p === 'director2' ? 1 : p === 'headteacher' ? 2 : 3;
 }
@@ -222,6 +254,7 @@ document.addEventListener('DOMContentLoaded', () => {
   loadSiteImages();
   renderLeadership();
   renderHistory();
+  renderGallery();
   initHeroSlider();
 
   // Mobile nav toggle

@@ -61,6 +61,17 @@ $showPoweredBy     = true;
     </div>
   </section>
 
+  <section class="section" id="gallerySection" style="display:none">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="eyebrow">School Life</span>
+        <h2>Moments at St. Teresa</h2>
+        <p>A glimpse into daily life, events, and achievements at our academy.</p>
+      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </div>
+  </section>
+
   <section class="section section-alt">
     <div class="container">
       <div class="about-grid">
