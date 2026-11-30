@@ -209,7 +209,7 @@ img {
 
 /* ===== HERO ===== */
 .hero {
-  background: linear-gradient(135deg, rgba(15, 44, 76, 0.92), rgba(26, 61, 95, 0.85)),
+  background: linear-gradient(135deg, rgba(9, 12, 155, 0.92), rgba(9, 12, 155, 0.85)),
     url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
   color: var(--white);
   padding: 100px 0;
