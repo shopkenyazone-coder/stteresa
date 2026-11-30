@@ -445,8 +445,8 @@ img {
 
 /* ===== STATS ===== */
 .stats {
-  background: var(--navy);
-  padding: 50px 0;
+  background: #1565c0;
+  padding: 24px 0;
 }
 
 .stats-grid {
